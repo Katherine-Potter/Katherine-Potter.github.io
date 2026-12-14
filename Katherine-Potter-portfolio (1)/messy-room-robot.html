@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous Cube-Clearing Robot | Katherine Potter</title>
+<meta name="claude:search" content="An engineering case study page for an autonomous Arduino robot built for a cube-clearing competition. It covers the competition, system overview, design iterations, sensing and control strategy, testing, reflection, and media such as videos, a labelled photo and a bill of materials. It is styled like an engineering drawing sheet with numbered callouts.">
+<meta name="description" content="Case study: autonomous Arduino robot for the EGME 456 Messy Room Competition at Cal State Fullerton.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar"><div class="in">
+  <a class="me" href="index.html">← Katherine Potter</a>
+  <nav><a href="#intro">Intro</a><a class="x" href="#system">System</a><a class="x" href="#process">Process</a><a class="x" href="#control">Control</a><a class="x" href="#testing">Testing</a><a href="#media">Media</a></nav>
+</div></header>
+
+<style>
+.cs h1{font-size:clamp(38px,6.5vw,76px);font-weight:700;letter-spacing:-.03em;line-height:1}
+.cs .tag{color:var(--acc);font-weight:600;margin-bottom:10px}
+.cs .lede{font-size:clamp(18px,2vw,22px);line-height:1.45;margin:16px 0 0;max-width:36em}
+.cs .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(20px,3vw,40px);margin-top:32px;align-items:start}
+.cs video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;border:1px solid var(--line)}
+.cs .tb{margin-top:20px}
+@media(max-width:820px){.cs .grid{grid-template-columns:minmax(0,1fr)}.cs video{max-height:70vh}}
+</style>
+<section class="band cs" id="top"><div class="in">
+  <div class="sheet">
+    <div class="zones" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
+    <div class="tag">Case study · EGME 456 Introduction to Mechatronics · Fall 2026</div>
+    <h1>Autonomous cube&#8209;clearing robot</h1>
+    <p class="lede">A 60-second autonomous robot that finds the edge of the field, knows which half is its own, and plows foam cubes off that half. My part: the electrical system, and help on the mechanical design.</p>
+    <div class="grid">
+      <figure style="margin:0">
+        <div class="callout">
+          <img src="assets/robot-top.jpg" width="900" height="805" alt="Top view of the robot with numbered callouts on its sensors, plow, gears and controller">
+          <svg viewBox="0 0 900 805" aria-hidden="true">
+            <g class="pin"><circle cx="70" cy="330" r="20"/><text x="70" y="330">1</text></g>
+            <g class="pin"><circle cx="215" cy="120" r="20"/><text x="215" y="120">2</text></g>
+            <g class="pin"><circle cx="255" cy="690" r="20"/><text x="255" y="690">2</text></g>
+            <g class="pin"><circle cx="240" cy="255" r="20"/><text x="240" y="255">3</text></g>
+            <g class="pin"><circle cx="145" cy="560" r="20"/><text x="145" y="560">4</text></g>
+            <g class="pin"><circle cx="300" cy="585" r="20"/><text x="300" y="585">5</text></g>
+            <g class="pin"><circle cx="400" cy="320" r="20"/><text x="400" y="320">6</text></g>
+            <g class="pin"><circle cx="615" cy="330" r="20"/><text x="615" y="330">7</text></g>
+          </svg>
+        </div>
+        <ul class="legend">
+          <li><i>1</i>PING))) ultrasonic sensor, printed mount</li>
+          <li><i>2</i>QTI border sensors at the plow corners</li>
+          <li><i>3</i>Color sensor (red/blue side), printed mount</li>
+          <li><i>4</i>3D-printed PLA plow with side panels</li>
+          <li><i>5</i>Printed 20T / 40T gear stage</li>
+          <li><i>6</i>Breadboard signal and power distribution</li>
+          <li><i>7</i>Arduino Uno + Board of Education Shield</li>
+        </ul>
+      </figure>
+      <div>
+        <video src="assets/run-1.mp4" poster="assets/run-1-poster.jpg" autoplay muted loop playsinline aria-label="Test run: the robot drives to the centerline and plows the row of cubes onto the opponent's half"></video>
+        <div class="tb" aria-label="Project data">
+          <div><small>TEAM</small><b>3 students</b></div>
+          <div><small>MY ROLE</small><b>Electrical lead</b></div>
+          <div><small>CONTROLLER</small><b>Arduino Uno</b></div>
+          <div><small>SENSORS</small><b>4</b></div>
+          <div><small>BUDGET USED</small><b>$3.37 of $45</b></div>
+          <div><small>PRINTED PLA</small><b>132 g</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="zones b" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
+  </div>
+</div></section>
+
+<style>
+.sec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.sec>.hd{position:relative}
+.sec>.hd h2{font-size:clamp(26px,3vw,34px)}
+.sec>.hd .n{font:13px "IBM Plex Mono",monospace;color:var(--muted);display:block;margin-bottom:8px}
+@media(min-width:900px){.sec>.hd>div{position:sticky;top:90px}}
+@media(max-width:820px){.sec{grid-template-columns:minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:8px 0 26px}
+.three div{border:1px solid var(--line);background:var(--bg);padding:20px}
+.three h3{font-size:18px;margin-bottom:8px}
+.three ul{margin:0;padding-left:18px;font-size:15.5px}
+.three li{margin-bottom:4px}
+.specs{width:100%;border-collapse:collapse;font-size:15.5px;margin:6px 0 8px}
+.specs th,.specs td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.specs th{font-weight:600;border-bottom:2px solid var(--rule)}
+.specs td.r,.specs th.r{text-align:right;white-space:nowrap}
+.specs tfoot td{font-weight:700;border-top:2px solid var(--rule);border-bottom:0}
+.note{font-size:14px;color:var(--muted)}
+</style>
+
+<section class="band alt" id="intro"><div class="in sec">
+  <div class="hd"><div><span class="n">01</span><h2>Project introduction</h2></div></div>
+  <div>
+    <p>The Messy Room Competition asks each team to build an autonomous robot that "cleans" its half of a shared field. The field is 4 ft square, split into a red half and a blue half, with a 2 in black border. Each half starts with ten 1 in foam cubes. After 60 seconds with no human control, the robot with fewer cubes left on its own half wins. Cubes pushed off the field don't count for either side.</p>
+    <p>The rules set hard limits: an 8 × 8 in starting footprint, the course's Parallax continuous-rotation servos for drive, five AA cells and one 9 V battery for power, all computing on the onboard Arduino, a 3-second start delay, and $45 for anything outside the kit.</p>
+    <p>Our concept was a fast, wide plow robot running a planned path. It sweeps the cubes lined up along the centerline, pushes them onto the opponent's half, then returns home and keeps sweeping its own side until time runs out. The sensors keep it on the board throughout. Speed and a wide plow face mattered more to us than precision handling, since one pass can move many cubes at once.</p>
+  </div>
+</div></section>
+
+<style>
+.bd{min-height:300px;margin:4px 0 10px}
+.bd svg{max-width:100%}
+.bd .box{fill:var(--bg);stroke:var(--rule);stroke-width:2}
+.bd .hi{fill:var(--soft);stroke:var(--acc)}
+.bd text{fill:var(--ink);font:500 14px "IBM Plex Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
+.bd .s{font-size:12px;fill:var(--muted)}
+.bd .ln{stroke:var(--muted);stroke-width:2;fill:none;marker-end:url(#ah)}
+</style>
+<section class="band" id="system"><div class="in sec">
+  <div class="hd"><div><span class="n">02</span><h2>System overview</h2></div></div>
+  <div>
+    <p>The robot is three systems sharing one small chassis. The sensors sit where the mechanical design puts them, the Arduino turns their readings into drive commands, and the printed parts carry everything.</p>
+    <div class="three">
+      <div><h3>Mechanical</h3><ul><li>Parallax aluminum chassis with a rear caster</li><li>Two continuous-rotation servos driving the wheels through printed 20-tooth and 40-tooth PLA gears</li><li>Wide PLA plow with printed side panels to keep cubes from rolling off the ends</li><li>Printed mounts for the ultrasonic and color sensors</li></ul></div>
+      <div><h3>Electrical</h3><ul><li>Arduino Uno with a Parallax Board of Education Shield</li><li>On-shield breadboard for sensor signal and power distribution</li><li>PING))) ultrasonic, two QTI reflectance sensors, one color sensor</li><li>5 × AA pack; cable runs bundled along the chassis</li></ul></div>
+      <div><h3>Software</h3><ul><li>One Arduino C++ program, as the rules require</li><li>3-second start delay for sensors to settle</li><li>Border avoidance has priority over every other behavior</li><li>Side detection from the color sensor; border detection from the QTIs and color sensor together</li></ul></div>
+    </div>
+    <div class="bd scroll">
+      <svg viewBox="0 0 760 300" width="760" role="img" aria-label="Block diagram: four sensors feed the Arduino, which drives two servos through printed gears to the wheels; the battery pack powers the Arduino">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <rect class="box" x="10" y="14" width="190" height="48"/><text x="105" y="31">PING))) ultrasonic</text><text class="s" x="105" y="49">distance to cubes</text>
+        <rect class="box" x="10" y="80" width="190" height="48"/><text x="105" y="97">QTI left + right</text><text class="s" x="105" y="115">black border</text>
+        <rect class="box" x="10" y="146" width="190" height="48"/><text x="105" y="163">Color sensor</text><text class="s" x="105" y="181">red or blue half</text>
+        <rect class="box" x="10" y="226" width="190" height="48"/><text x="105" y="243">5 × AA battery pack</text><text class="s" x="105" y="261">power</text>
+        <rect class="box hi" x="290" y="70" width="180" height="134"/><text x="380" y="122">Arduino Uno</text><text class="s" x="380" y="144">+ BOE Shield</text><text class="s" x="380" y="162">+ breadboard</text>
+        <rect class="box" x="560" y="40" width="190" height="48"/><text x="655" y="57">Left servo</text><text class="s" x="655" y="75">continuous rotation</text>
+        <rect class="box" x="560" y="186" width="190" height="48"/><text x="655" y="203">Right servo</text><text class="s" x="655" y="221">continuous rotation</text>
+        <rect class="box" x="560" y="113" width="190" height="48"/><text x="655" y="130">Printed gears → wheels</text><text class="s" x="655" y="148">20T / 40T stage</text>
+        <path class="ln" d="M200 38H245V110H288"/><path class="ln" d="M200 104H288"/><path class="ln" d="M200 170H245V150H288"/><path class="ln" d="M200 250H380V206"/>
+        <path class="ln" d="M470 100H515V64H558"/><path class="ln" d="M470 176H515V210H558"/><path class="ln" d="M655 88V111"/><path class="ln" d="M655 186V163"/>
+      </svg>
+    </div>
+    <p class="note">The plow is passive: it has no actuator, so every behavior comes from how the robot drives.</p>
+  </div>
+</div></section>
+
+<style>
+.steps{list-style:none;padding:0;margin:6px 0 24px;counter-reset:s}
+.steps li{position:relative;padding:0 0 20px 50px;border-left:2px solid var(--line);margin-left:15px}
+.steps li:last-child{border-color:transparent}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-16px;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.steps h3{font-size:18px;margin-bottom:4px}
+.steps p{margin:0;font-size:16px}
+</style>
+<section class="band alt" id="process"><div class="in sec">
+  <div class="hd"><div><span class="n">03</span><h2>Design and development</h2></div></div>
+  <div>
+    <p>I owned the electrical system: choosing where each sensor connects, wiring and powering it, and getting clean readings into the code. I also worked with my teammates on the plow and sensor mounts, since where a sensor sits decides what it can see.</p>
+    <ol class="steps">
+      <li><h3>Fixed plow, built for speed</h3><p>We first considered a plow that starts narrow to pass the 8 × 8 in start check, then springs open, released by one servo pulling a pin, with the ultrasonic sensor folding down at the same time. We built a fixed plow instead with printed side panels that fits the start envelope. Building and tuning the deploy mechanism would have taken time we didn't have, and an extra servo would have drawn from the same limited battery supply. We decided speed was the bigger priority.</p></li>
+      <li><h3>Sensor selection and placement</h3><p>I chose the sensor set: two QTIs for the border, a TCS3200 color sensor for the field halves, and a PING))) ultrasonic mounted on the plow face for cube detection. The two QTI sensors sit at the outer corners of the plow, so the robot sees the black border before the plow carries cubes, or the robot itself, past it. The color sensor sits under the chassis on a printed mount and reads which half the robot is on. The ultrasonic sensor sits in the middle of the plow face.</p></li>
+      <li><h3>Wiring, power and pin assignments</h3><p>I did all of the robot's wiring. I assigned each sensor and servo to Arduino pins, powered the sensors from the shield, and ran signal and power through the breadboard. Cable runs are bundled and taped along the chassis so nothing snags the wheels or drags on the field.</p>
+        <table class="specs" style="margin-top:12px"><thead><tr><th>Device</th><th>Arduino pins</th></tr></thead><tbody>
+          <tr><td>Left / right drive servos</td><td>12 / 13</td></tr>
+          <tr><td>QTI right / left</td><td>5 / 6</td></tr>
+          <tr><td>Color sensor S0, S1 (frequency scaling)</td><td>2, 3</td></tr>
+          <tr><td>Color sensor S2, S3 (filter select)</td><td>8, 10</td></tr>
+          <tr><td>Color sensor OUT</td><td>9</td></tr>
+        </tbody></table></li>
+      <li><h3>Drive gearing</h3><p>We added a printed gear stage between each servo and its wheel: a 40-tooth gear on the servo drives a 20-tooth gear on the wheel. That 2:1 step-up doubles wheel speed and halves torque. Foam cubes are light, so torque was never the limit, and getting to the cubes before the opponent was.</p></li>
+      <li><h3>Integration</h3><p>Because the sensor choices, pins and power were planned before anything was wired, the electrical system didn't need major rework during testing. Test time went into tuning the robot's behavior on the field instead of chasing wiring faults.</p></li>
+    </ol>
+  </div>
+</div></section>
+
+<style>
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 22px}
+.flow span{border:2px solid var(--rule);background:var(--bg);padding:8px 12px;font-size:15px;font-weight:500}
+.flow span.hi{border-color:var(--acc);background:var(--soft)}
+.flow b{color:var(--muted);font-weight:400}
+</style>
+<section class="band" id="control"><div class="in sec">
+  <div class="hd"><div><span class="n">04</span><h2>Sensing and control strategy</h2></div></div>
+  <div>
+    <p>The program runs a planned path in stages, with a safety layer underneath every move. The path is the same for either team color: the robot reads which half it starts on and treats the other color as the opponent's.</p>
+    <div class="flow" aria-label="Competition path">
+      <span>Wait 3 s, read home color</span><b>→</b><span>Slow diagonal approach to the first border</span><b>→</b><span>Back off, turn left 135°</span><b>→</b><span>Sweep along the centerline</span><b>→</b><span>Reposition around the cubes</span><b>→</b><span class="hi">Push cubes onto the opponent's color</span><b>→</b><span>Return home</span><b>→</b><span>Sweep the home side until 60 s</span>
+    </div>
+    <p>Underneath every stage, the QTIs are checked before and between each of the color sensor's four channel readings, so the robot reacts to the border even mid-reading. Each drive leg has a timeout, brief "unknown" color readings at the centerline are tolerated for 150 ms, and a global timer stops the motors at exactly 60 seconds.</p>
+    <table class="specs stack">
+      <thead><tr><th>Sensor</th><th>What it tells the robot</th><th>What the code does with it</th></tr></thead>
+      <tbody>
+        <tr><td>QTI left / right</td><td>Black border under that front corner, from capacitor discharge time</td><td>Stops and backs away. Normal thresholds are 1314 µs (right) and 2218 µs (left); lower "early" thresholds (900 / 1400 µs) are used near the border and while sweeping the home side</td></tr>
+        <tr><td>TCS3200 color sensor</td><td>Red, blue or black under the robot</td><td>Normalizes the red, green and blue intensities. Red at 0.45 or more, or blue at 0.44 or more, sets the side; a dark clear-channel reading counts as black. It sets the home color at the start, times the push once the opponent's color appears, and finds home again</td></tr>
+        <tr><td>PING))) ultrasonic</td><td>Distance to objects ahead</td><td>Mounted and wired, but the final program runs a timed path and doesn't read it</td></tr>
+      </tbody>
+    </table>
+    <p><b>My role:</b> a teammate wrote the program. My part of the sensing was the hardware side: choosing the sensors, placing them where they could see the border, the field color and the cubes, and wiring and powering them so the code got consistent readings. Reading both QTIs at the same time, as the code does, depends on each one having its own pin.</p>
+  </div>
+</div></section>
+
+<style>
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 22px}
+.runs video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;border:1px solid var(--line)}
+.runs figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.runs figure{margin:0}
+.ok{color:#1d7a3e;font-weight:600}
+@media(max-width:700px){.runs{grid-template-columns:minmax(0,1fr)}.runs video{aspect-ratio:3/4}}
+</style>
+<section class="band alt" id="testing"><div class="in sec">
+  <div class="hd"><div><span class="n">05</span><h2>Testing and performance</h2></div></div>
+  <div>
+    <p>We tested on the full-size field with different cube layouts: a single row near the centerline, a dense packed row, and a scattered field.</p>
+    <p>In competition, every match where the program ran the full 60 seconds was a win. Every loss had the same cause: after we changed the code between the two competition days, the robot stopped about 15 seconds into its path. The hardware wasn't the problem. The day 1 program ran the full match every time.</p>
+    <div class="runs">
+      <figure><video src="assets/run-1.mp4" poster="assets/run-1-poster.jpg" controls muted playsinline preload="none"></video><figcaption>Run A: cubes in a row on the red half. The robot reaches the centerline and plows the row across.</figcaption></figure>
+      <figure><video src="assets/run-2.mp4" poster="assets/run-2-poster.jpg" controls muted playsinline preload="none"></video><figcaption>Run B: a packed row of cubes along the centerline.</figcaption></figure>
+      <figure><video src="assets/run-3.mp4" poster="assets/run-3-poster.jpg" controls muted playsinline preload="none"></video><figcaption>Run C: cubes scattered across both halves, with some pushed off the field.</figcaption></figure>
+    </div>
+    <table class="specs stack">
+      <thead><tr><th>Design goal</th><th>Target</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Budget</td><td>≤ $45</td><td><span class="ok">$3.37</span></td></tr>
+        <tr><td>Start footprint</td><td>≤ 8 × 8 in</td><td><span class="ok">Within limit</span></td></tr>
+        <tr><td>Competition record</td><td>Win matches</td><td>Even record: as many wins as losses</td></tr>
+        <tr><td>Matches where the program ran the full 60 s</td><td>Win</td><td><span class="ok">Won every one</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band" id="reflection"><div class="in sec">
+  <div class="hd"><div><span class="n">06</span><h2>Reflection</h2></div></div>
+  <div>
+    <p><b>What worked:</b> choosing speed over complexity. Dropping the fold-out plow and gearing the wheels up gave us a simpler robot that reaches the cubes quickly, with fewer parts that can fail mid-match.</p>
+    <p><b>What I would change:</b> keep the day 1 code. It was proven on the field, and the change we made for day 2 is what stopped the robot mid-match. Next time I'd treat a working program as a release: save it, test any change in full 60-second runs before competing with it, and keep the known-good version ready to reload.</p>
+    <p><b>Technical takeaway:</b> planning the electrical system before building it, with sensor choices, pin assignments and power decided up front, kept wiring from becoming a source of problems once testing started.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="media"><div class="in sec">
+  <div class="hd"><div><span class="n">07</span><h2>Media and documentation</h2></div></div>
+  <div>
+    <p>Visuals and data on this page: the labelled robot photo and a test-run video at the <a href="#top">top</a>, the system block diagram in <a href="#system">System overview</a>, the pin assignments in <a href="#process">Design and development</a>, sensor thresholds in <a href="#control">Sensing and control</a>, and three test-run videos in <a href="#testing">Testing and performance</a>.</p>
+    <h3 style="margin:24px 0 8px">Bill of materials</h3>
+    <div class="scroll">
+    <table class="specs">
+      <thead><tr><th>Item</th><th class="r">Qty</th><th>Source</th><th class="r">Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Arduino Uno, BOE Shield, chassis, 2 drive servos, wheels, caster, AA holder</td><td class="r">1 set</td><td>Course kit</td><td class="r">$0.00</td></tr>
+        <tr><td>PING))) ultrasonic, 2 QTI sensors, color sensor, breadboard, wiring</td><td class="r">1 set</td><td>Course kit</td><td class="r">$0.00</td></tr>
+        <tr><td>20-tooth drive gear, PLA (4 g each)</td><td class="r">2</td><td>3D printed</td><td class="r">$0.12</td></tr>
+        <tr><td>40-tooth drive gear, PLA (20 g each)</td><td class="r">2</td><td>3D printed</td><td class="r">$0.60</td></tr>
+        <tr><td>Plow, PLA (58 g)</td><td class="r">1</td><td>3D printed</td><td class="r">$0.87</td></tr>
+        <tr><td>Plow side panels, PLA (9 g total)</td><td class="r">2</td><td>3D printed</td><td class="r">$0.14</td></tr>
+        <tr><td>Color sensor mount, PLA (9 g)</td><td class="r">1</td><td>3D printed</td><td class="r">$0.14</td></tr>
+        <tr><td>Ultrasonic sensor mount, PLA (8 g)</td><td class="r">1</td><td>3D printed</td><td class="r">$0.12</td></tr>
+        <tr><td>Blue painter's tape</td><td class="r">1 ft</td><td>On hand</td><td class="r">$0.04</td></tr>
+        <tr><td>Spare AA batteries</td><td class="r">5</td><td>Purchased</td><td class="r">$1.35</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Total (limit $45.00)</td><td class="r">$3.37</td></tr></tfoot>
+    </table>
+    </div>
+    <p class="note">Printed parts priced at the course rate of $15/kg of PLA.</p>
+  </div>
+</div></section>
+
+<footer><span>© 2026 Katherine Potter · <a href="index.html">Back to portfolio</a></span><span>EGME 456, California State University, Fullerton</span></footer>
+
+<script>{for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}</script>
+<style>@media(max-width:600px){.specs{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted);font-size:13px}}</style>
+</body>
+</html>
